@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOVE CHAT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --radius: 12px;
+            --shadow: 0 5px 15px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-theme {
+            --primary: #8a2be2;
+            --secondary: #4b0082;
+            --light: #2c3e50;
+            --dark: #ecf0f1;
+            --bg: #1a1a2e;
+            --card-bg: #16213e;
+            --text: #e6e6e6;
+            --border: #34495e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* শুধুমাত্র বডি স্টাইল পরিবর্তন */
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--dark);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--text);
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            background: var(--light);
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+            display: flex;
+            transition: var(--transition);
+        }
+
+        body.dark-theme .container {
+            background: var(--card-bg);
+        }
+
+        /* বাকি সব স্টাইল একই থাকবে */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        body.dark-theme .theme-toggle {
+            background: rgba(44, 62, 80, 0.9);
+            color: var(--text);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* অথেন্টিকেশন স্টাইল */
+        .auth-container {
+            width: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--light);
+            transition: var(--transition);
+        }
+
+        body.dark-theme .auth-container {
+            background: var(--card-bg);
+        }
+
+        .auth-form {
+            width: 100%;
+            max-width: 400px;
+            background: var(--light);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: var(--transition);
+        }
+
+        body.dark-theme .auth-form {
+            background: var(--card-bg);
+            border-color: var(--border);
+        }
+
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        body.dark-theme .form-group label {
+            color: var(--text);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        body.dark-theme .form-group input {
+            background: var(--bg);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin: 10px 0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .toggle-auth {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--dark);
+        }
+
+        body.dark-theme .toggle-auth {
+            color: var(--text);
+        }
+
+        .toggle-auth a {
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* ফাইল আপলোড স্টাইল */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 10px 15px;
+            background: var(--light);
+            border: 1px dashed #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--dark);
+        }
+
+        body.dark-theme .file-upload-label {
+            background: var(--bg);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .file-upload-label:hover {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .file-upload-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .preview-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            display: none;
+        }
+
+        /* অ্যাপ কন্টেইনার */
+        .app-container {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* সাইডবার */
+        .sidebar {
+            width: 30%;
+            background: var(--light);
+            border-right: 1px solid #e1e4e8;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        body.dark-theme .sidebar {
+            background: var(--card-bg);
+            border-right-color: var(--border);
+        }
+
+        .profile-header {
+            padding: 20px;
+            background: var(--light);
+            border-bottom: 1px solid #e1e4e8;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        body.dark-theme .profile-header {
+            background: var(--card-bg);
+            border-bottom-color: var(--border);
+        }
+
+        .profile-header:hover {
+            background: rgba(0,0,0,0.03);
+        }
+
+        body.dark-theme .profile-header:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            margin-right: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info h3 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        body.dark-theme .profile-info h3 {
+            color: var(--text);
+        }
+
+        .profile-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        body.dark-theme .profile-info p {
+            color: #aaa;
+        }
+
+        .search-box {
+            padding: 15px;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        body.dark-theme .search-box {
+            border-bottom-color: var(--border);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        body.dark-theme .search-box input {
+            background: var(--bg);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .friends-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .friend-item {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .friend-item:hover {
+            background: rgba(0,0,0,0.03);
+        }
+
+        body.dark-theme .friend-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .friend-item.active {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        body.dark-theme .friend-item.active {
+            background: rgba(138, 43, 226, 0.2);
+        }
+
+        .friend-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--success);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .friend-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .friend-pic.offline {
+            background: #95a5a6;
+        }
+
+        .friend-pic::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            bottom: 0;
+            right: 0;
+            border: 2px solid var(--light);
+        }
+
+        body.dark-theme .friend-pic::after {
+            border-color: var(--card-bg);
+        }
+
+        .friend-pic.offline::after {
+            background: #95a5a6;
+        }
+
+        .friend-info {
+            flex: 1;
+        }
+
+        .friend-info h4 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        body.dark-theme .friend-info h4 {
+            color: var(--text);
+        }
+
+        .friend-info p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        body.dark-theme .friend-info p {
+            color: #aaa;
+        }
+
+        .active .friend-info p {
+            color: rgba(0,0,0,0.7);
+        }
+
+        body.dark-theme .active .friend-info p {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .message-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 5px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .message-btn:hover {
+            background: var(--secondary);
+        }
+
+        /* চ্যাট এরিয়া */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: var(--light);
+            border-bottom: 1px solid #e1e4e8;
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        body.dark-theme .chat-header {
+            background: var(--card-bg);
+            border-bottom-color: var(--border);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            transition: var(--transition);
+        }
+
+        body.dark-theme .chat-messages {
+            background: var(--bg);
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .received .message-bubble {
+            background: var(--light);
+            border-top-left-radius: 5px;
+        }
+
+        body.dark-theme .received .message-bubble {
+            background: var(--card-bg);
+        }
+
+        .sent .message-bubble {
+            background: var(--primary);
+            color: white;
+            border-top-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .sent .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .image-message {
+            max-width: 200px;
+            border-radius: 10px;
+            margin-top: 5px;
+        }
+
+        .voice-message {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 10px;
+            border-radius: 20px;
+            margin-top: 5px;
+        }
+
+        body.dark-theme .voice-message {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .voice-message i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: var(--light);
+            border-top: 1px solid #e1e4e8;
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        body.dark-theme .chat-input {
+            background: var(--card-bg);
+            border-top-color: var(--border);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-size: 16px;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        body.dark-theme .chat-input input {
+            background: var(--bg);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .chat-actions {
+            display: flex;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--primary);
+        }
+
+        body.dark-theme .action-btn {
+            background: var(--bg);
+        }
+
+        .action-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        body.dark-theme .action-btn:hover {
+            background: rgba(138, 43, 226, 0.2);
+        }
+
+        /* প্রোফাইল মডাল */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--light);
+            width: 90%;
+            max-width: 500px;
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        body.dark-theme .modal-content {
+            background: var(--card-bg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        body.dark-theme .close-btn {
+            color: var(--text);
+        }
+
+        .profile-pic-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 40px;
+            margin: 0 auto 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .profile-pic-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* লোডিং স্টাইল */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* রেস্পন্সিভ */
+        @media (max-width: 768px) {
+            .container {
+                height: 100vh;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .chat-area {
+                display: none;
+            }
+            
+            .chat-area.active {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- থিম টগল বাটন -->
+    <button class="theme-toggle" id="theme-toggle">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- অথেন্টিকেশন কন্টেইনার -->
+    <div class="auth-container" id="auth-container">
+        <div class="auth-form" id="login-form">
+            <h2>লগ ইন করুন</h2>
+            <div class="form-group">
+                <label for="login-email">ইমেইল</label>
+                <input type="email" id="login-email" placeholder="আপনার ইমেইল দিন">
+            </div>
+            <div class="form-group">
+                <label for="login-password">পাসওয়ার্ড</label>
+                <input type="password" id="login-password" placeholder="আপনার পাসওয়ার্ড দিন">
+            </div>
+            <button class="btn" id="login-btn">লগ ইন</button>
+            <div class="toggle-auth">
+                <p>অ্যাকাউন্ট নেই? <a id="show-signup">সাইন আপ করুন</a></p>
+            </div>
+        </div>
+        
+        <div class="auth-form" id="signup-form" style="display: none;">
+            <h2>সাইন আপ করুন</h2>
+            <div class="form-group">
+                <label for="signup-name">নাম</label>
+                <input type="text" id="signup-name" placeholder="আপনার নাম দিন">
+            </div>
+            <div class="form-group">
+                <label for="signup-email">ইমেইল</label>
+                <input type="email" id="signup-email" placeholder="আপনার ইমেইল দিন">
+            </div>
+            <div class="form-group">
+                <label for="signup-password">পাসওয়ার্ড</label>
+                <input type="password" id="signup-password" placeholder="পাসওয়ার্ড তৈরি করুন">
+            </div>
+            <div class="form-group">
+                <label for="signup-bio">আপনার সম্পর্কে</label>
+                <input type="text" id="signup-bio" placeholder="আপনার সম্পর্কে সংক্ষেপে লিখুন">
+            </div>
+            <div class="form-group">
+                <label>প্রোফাইল ছবি</label>
+                <div class="file-upload">
+                    <label class="file-upload-label" for="profile-pic-upload">
+                        <i class="fas fa-cloud-upload-alt"></i> ছবি আপলোড করুন
+                    </label>
+                    <input type="file" id="profile-pic-upload" class="file-upload-input" accept="image/*">
+                </div>
+                <div class="preview-container">
+                    <img id="profile-pic-preview" class="preview-image" src="" alt="প্রোফাইল ছবি প্রিভিউ">
+                </div>
+            </div>
+            <button class="btn" id="signup-btn">সাইন আপ</button>
+            <div class="toggle-auth">
+                <p>ইতিমধ্যে অ্যাকাউন্ট আছে? <a id="show-login">লগ ইন করুন</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- মেইন অ্যাপ কন্টেইনার -->
+    <div class="app-container" id="app-container">
+        <!-- সাইডবার -->
+        <div class="sidebar">
+            <div class="profile-header" id="user-profile-header">
+                <div class="profile-pic" id="user-profile-pic">
+                    <!-- প্রোফাইল ছবি এখানে লোড হবে -->
+                </div>
+                <div class="profile-info">
+                    <h3 id="user-name">ব্যবহারকারীর নাম</h3>
+                    <p>আপনার প্রোফাইল দেখুন</p>
+                </div>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" placeholder="বন্ধুদের খুঁজুন..." id="friend-search">
+            </div>
+            
+            <div class="friends-list" id="friends-list">
+                <!-- বন্ধুরা Firebase থেকে লোড হবে -->
+            </div>
+        </div>
+        
+        <!-- চ্যাট এরিয়া -->
+        <div class="chat-area" id="chat-area">
+            <div class="chat-header">
+                <div class="profile-pic" id="chat-profile-pic">F</div>
+                <div class="profile-info">
+                    <h3 id="chat-friend-name">বন্ধুর নাম নির্বাচন করুন</h3>
+                    <p>একটি প্রোফাইল ক্লিক করে চ্যাট শুরু করুন</p>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message">
+                    <div class="message received">
+                        <div class="message-bubble">
+                            <p>স্বাগতম! চ্যাট শুরু করতে বন্ধু তালিকা থেকে কোন প্রোফাইল ক্লিক করুন।</p>
+                            <div class="message-time">এখন</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="message-input" placeholder="প্রথমে একটি প্রোফাইল নির্বাচন করুন..." disabled>
+                <div class="chat-actions">
+                    <div class="action-btn" id="image-btn" title="ছবি পাঠান">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <div class="action-btn" id="voice-btn" title="ভয়েস রেকর্ড করুন">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <div class="action-btn" id="send-btn" title="মেসেজ পাঠান">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- প্রোফাইল মডাল -->
+    <div class="modal" id="profile-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>আপনার প্রোফাইল</h2>
+                <button class="close-btn" id="close-profile-modal">&times;</button>
+            </div>
+            <div class="profile-pic-large" id="modal-profile-pic">
+                <!-- প্রোফাইল ছবি এখানে লোড হবে -->
+            </div>
+            <div class="form-group">
+                <label for="profile-name">নাম</label>
+                <input type="text" id="profile-name" placeholder="আপনার নাম">
+            </div>
+            <div class="form-group">
+                <label for="profile-email">ইমেইল</label>
+                <input type="email" id="profile-email" placeholder="আপনার ইমেইল">
+            </div>
+            <div class="form-group">
+                <label for="profile-bio">বায়ো</label>
+                <input type="text" id="profile-bio" placeholder="আপনার সম্পর্কে কিছু বলুন">
+            </div>
+            <div class="form-group">
+                <label>প্রোফাইল ছবি পরিবর্তন করুন</label>
+                <div class="file-upload">
+                    <label class="file-upload-label" for="profile-pic-update">
+                        <i class="fas fa-cloud-upload-alt"></i> নতুন ছবি আপলোড করুন
+                    </label>
+                    <input type="file" id="profile-pic-update" class="file-upload-input" accept="image/*">
+                </div>
+                <div class="preview-container">
+                    <img id="profile-pic-update-preview" class="preview-image" src="" alt="প্রোফাইল ছবি প্রিভিউ">
+                </div>
+            </div>
+            <button class="btn" id="save-profile-btn">প্রোফাইল সংরক্ষণ করুন</button>
+        </div>
+    </div>
+
+    <script>
+        // Firebase কনফিগারেশন - আপনার Firebase প্রজেক্টের কনফিগারেশন এখানে বসান
+        const firebaseConfig = {
+           apiKey: "AIzaSyDVRvPLiOY08uJ9eylPe1trotbV8-radxU",
+           authDomain: "pagolandpagli-5b122.firebaseapp.com",
+           databaseURL: "https://pagolandpagli-5b122-default-rtdb.firebaseio.com",
+           projectId: "pagolandpagli-5b122",
+           storageBucket: "pagolandpagli-5b122.firebasestorage.app",
+           messagingSenderId: "269190849843",
+           appId: "1:269190849843:web:83a317d5bf1288dfa84a46"
+      };
+
+        // Firebase ইনিশিয়ালাইজেশন
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // DOM এলিমেন্টস
+        const authContainer = document.getElementById('auth-container');
+        const appContainer = document.getElementById('app-container');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const showSignup = document.getElementById('show-signup');
+        const showLogin = document.getElementById('show-login');
+        const friendsList = document.getElementById('friends-list');
+        const chatMessages = document.getElementById('chat-messages');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const imageBtn = document.getElementById('image-btn');
+        const voiceBtn = document.getElementById('voice-btn');
+        const userProfilePic = document.getElementById('user-profile-pic');
+        const userProfileHeader = document.getElementById('user-profile-header');
+        const userName = document.getElementById('user-name');
+        const chatProfilePic = document.getElementById('chat-profile-pic');
+        const chatFriendName = document.getElementById('chat-friend-name');
+        const profileModal = document.getElementById('profile-modal');
+        const closeProfileModal = document.getElementById('close-profile-modal');
+        const modalProfilePic = document.getElementById('modal-profile-pic');
+        const profileName = document.getElementById('profile-name');
+        const profileEmail = document.getElementById('profile-email');
+        const profileBio = document.getElementById('profile-bio');
+        const saveProfileBtn = document.getElementById('save-profile-btn');
+        const friendSearch = document.getElementById('friend-search');
+        const themeToggle = document.getElementById('theme-toggle');
+        const profilePicUpload = document.getElementById('profile-pic-upload');
+        const profilePicPreview = document.getElementById('profile-pic-preview');
+        const profilePicUpdate = document.getElementById('profile-pic-update');
+        const profilePicUpdatePreview = document.getElementById('profile-pic-update-preview');
+        
+        // গ্লোবাল ভ্যারিয়েবল
+        let currentUser = null;
+        let activeFriend = null;
+        let isDarkTheme = localStorage.getItem('darkTheme') === 'true';
+        let profilePicFile = null;
+        let updatedProfilePicFile = null;
+        let friends = [];
+        let messagesListener = null;
+
+        // অ্যাপ ইনিশিয়ালাইজেশন
+        function initApp() {
+            // সেভ করা থিম প্রয়োগ
+            if (isDarkTheme) {
+                document.body.classList.add('dark-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+            
+            // Firebase Auth স্টেট লিসেনার
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    // ইউজার লগ ইন আছে
+                    currentUser = user;
+                    loadUserProfile(user.uid);
+                    showApp();
+                } else {
+                    // ইউজার লগ ইন নেই
+                    showAuth();
+                }
+            });
+            
+            setupEventListeners();
+        }
+        
+        // ইভেন্ট লিসেনারস
+        function setupEventListeners() {
+            // অথেন্টিকেশন
+            loginBtn.addEventListener('click', handleLogin);
+            signupBtn.addEventListener('click', handleSignup);
+            showSignup.addEventListener('click', () => toggleAuthForms('signup'));
+            showLogin.addEventListener('click', () => toggleAuthForms('login'));
+            
+            // চ্যাট
+            sendBtn.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+            
+            imageBtn.addEventListener('click', () => {
+                if (!activeFriend) {
+                    alert('প্রথমে একটি প্রোফাইল নির্বাচন করুন।');
+                    return;
+                }
+                alert('ছবি আপলোড করার ফিচারটি ডেমোতে উপলব্ধ নেই।');
+            });
+            
+            voiceBtn.addEventListener('click', () => {
+                if (!activeFriend) {
+                    alert('প্রথমে একটি প্রোফাইল নির্বাচন করুন।');
+                    return;
+                }
+                alert('ভয়েস রেকর্ড করার ফিচারটি ডেমোতে উপলব্ধ নেই।');
+            });
+            
+            // প্রোফাইল
+            userProfileHeader.addEventListener('click', openProfileModal);
+            closeProfileModal.addEventListener('click', closeModal);
+            saveProfileBtn.addEventListener('click', saveProfile);
+            
+            // সার্চ
+            friendSearch.addEventListener('input', filterFriends);
+            
+            // থিম টগল
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // প্রোফাইল পিকচার আপলোড
+            profilePicUpload.addEventListener('change', handleProfilePicUpload);
+            profilePicUpdate.addEventListener('change', handleProfilePicUpdate);
+        }
+        
+        // প্রোফাইল পিকচার আপলোড হ্যান্ডলার
+        function handleProfilePicUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.type.startsWith('image/')) {
+                    profilePicFile = file;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        profilePicPreview.src = e.target.result;
+                        profilePicPreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    alert('দয়া করে একটি বৈধ ছবি ফাইল নির্বাচন করুন।');
+                    event.target.value = '';
+                }
+            }
+        }
+        
+        // প্রোফাইল পিকচার আপডেট হ্যান্ডলার
+        function handleProfilePicUpdate(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.type.startsWith('image/')) {
+                    updatedProfilePicFile = file;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        profilePicUpdatePreview.src = e.target.result;
+                        profilePicUpdatePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    alert('দয়া করে একটি বৈধ ছবি ফাইল নির্বাচন করুন।');
+                    event.target.value = '';
+                }
+            }
+        }
+        
+        // থিম টগল ফাংশন
+        function toggleTheme() {
+            isDarkTheme = !isDarkTheme;
+            document.body.classList.toggle('dark-theme');
+            
+            if (isDarkTheme) {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+            
+            localStorage.setItem('darkTheme', isDarkTheme);
+        }
+        
+        // Firebase Authentication ফাংশন
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                alert('দয়া করে ইমেইল এবং পাসওয়ার্ড দিন।');
+                return;
+            }
+            
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // লগ ইন সফল
+                    console.log('লগ ইন সফল:', userCredential.user);
+                })
+                .catch((error) => {
+                    alert('লগ ইন ব্যর্থ: ' + error.message);
+                });
+        }
+        
+        function handleSignup() {
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const bio = document.getElementById('signup-bio').value;
+            
+            if (!name || !email || !password) {
+                alert('দয়া করে সব তথ্য দিন।');
+                return;
+            }
+            
+            // প্রোফাইল ছবি প্রসেসিং
+            let profilePicData = '';
+            if (profilePicFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    profilePicData = e.target.result;
+                    completeSignup(name, email, password, bio, profilePicData);
+                };
+                reader.readAsDataURL(profilePicFile);
+            } else {
+                completeSignup(name, email, password, bio, '');
+            }
+        }
+        
+        function completeSignup(name, email, password, bio, profilePic) {
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // ইউজার তৈরি সফল
+                    const user = userCredential.user;
+                    
+                    // Firebase Database-এ ইউজার প্রোফাইল সেভ করুন
+                    return database.ref('users/' + user.uid).set({
+                        name: name,
+                        email: email,
+                        bio: bio || '',
+                        profilePic: profilePic,
+                        initial: name.charAt(0),
+                        createdAt: firebase.database.ServerValue.TIMESTAMP
+                    });
+                })
+                .then(() => {
+                    console.log('ইউজার প্রোফাইল সেভ করা হয়েছে');
+                })
+                .catch((error) => {
+                    alert('সাইন আপ ব্যর্থ: ' + error.message);
+                });
+        }
+        
+        function toggleAuthForms(form) {
+            if (form === 'signup') {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+            } else {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+            }
+        }
+        
+        // Firebase থেকে ইউজার প্রোফাইল লোড
+        function loadUserProfile(userId) {
+            database.ref('users/' + userId).once('value')
+                .then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        currentUser = {
+                            ...auth.currentUser,
+                            ...userData,
+                            uid: userId
+                        };
+                        
+                        // UI আপডেট
+                        userName.textContent = currentUser.name;
+                        updateProfilePicDisplay(userProfilePic, currentUser.profilePic, currentUser.initial);
+                        updateProfilePicDisplay(modalProfilePic, currentUser.profilePic, currentUser.initial);
+                        profileName.value = currentUser.name;
+                        profileEmail.value = currentUser.email;
+                        profileBio.value = currentUser.bio || '';
+                        
+                        // প্রোফাইল আপডেট প্রিভিউ সেট করুন
+                        if (currentUser.profilePic) {
+                            profilePicUpdatePreview.src = currentUser.profilePic;
+                            profilePicUpdatePreview.style.display = 'block';
+                        }
+                        
+                        // বন্ধুদের তালিকা লোড করুন
+                        loadFriends();
+                    }
+                })
+                .catch((error) => {
+                    console.error('প্রোফাইল লোড করতে সমস্যা:', error);
+                });
+        }
+        
+        // Firebase থেকে বন্ধুদের তালিকা লোড
+        function loadFriends() {
+            database.ref('users').once('value')
+                .then((snapshot) => {
+                    friends = [];
+                    snapshot.forEach((childSnapshot) => {
+                        const friend = childSnapshot.val();
+                        if (childSnapshot.key !== currentUser.uid) {
+                            friends.push({
+                                id: childSnapshot.key,
+                                ...friend
+                            });
+                        }
+                    });
+                    renderFriends();
+                })
+                .catch((error) => {
+                    console.error('বন্ধুদের লোড করতে সমস্যা:', error);
+                });
+        }
+        
+        // অ্যাপ ফাংশন
+        function showAuth() {
+            authContainer.style.display = 'flex';
+            appContainer.style.display = 'none';
+        }
+        
+        function showApp() {
+            authContainer.style.display = 'none';
+            appContainer.style.display = 'flex';
+        }
+        
+        // প্রোফাইল ছবি ডিসপ্লে আপডেট ফাংশন
+        function updateProfilePicDisplay(container, profilePic, initial) {
+            if (profilePic) {
+                container.innerHTML = `<img src="${profilePic}" alt="প্রোফাইল ছবি">`;
+            } else {
+                container.textContent = initial;
+                container.style.background = getRandomColor();
+            }
+        }
+        
+        function renderFriends() {
+            friendsList.innerHTML = '';
+            
+            friends.forEach(friend => {
+                const friendItem = document.createElement('div');
+                friendItem.className = 'friend-item';
+                friendItem.dataset.id = friend.id;
+                
+                const friendPicContent = friend.profilePic ? 
+                    `<img src="${friend.profilePic}" alt="${friend.name}">` : 
+                    friend.initial;
+                
+                friendItem.innerHTML = `
+                    <div class="friend-pic ${friend.online ? '' : 'offline'}" style="${!friend.profilePic ? 'background: ' + getRandomColor() : ''}">
+                        ${friendPicContent}
+                    </div>
+                    <div class="friend-info">
+                        <h4>${friend.name}</h4>
+                        <p>${friend.bio} • ${friend.online ? 'অনলাইন' : 'অফলাইন'}</p>
+                    </div>
+                    <button class="message-btn">মেসেজ</button>
+                `;
+                
+                // প্রোফাইল পিকচার ক্লিক করেও মেসেজ শুরু করা যাবে
+                friendItem.querySelector('.friend-pic').addEventListener('click', () => selectFriend(friend));
+                
+                // মেসেজ বাটন ক্লিক করেও মেসেজ শুরু করা যাবে
+                friendItem.querySelector('.message-btn').addEventListener('click', () => selectFriend(friend));
+                
+                // পুরো আইটেম ক্লিক করেও মেসেজ শুরু করা যাবে
+                friendItem.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('message-btn')) {
+                        selectFriend(friend);
+                    }
+                });
+                
+                friendsList.appendChild(friendItem);
+            });
+        }
+        
+        function filterFriends() {
+            const searchTerm = friendSearch.value.toLowerCase();
+            const friendItems = document.querySelectorAll('.friend-item');
+            
+            friendItems.forEach(item => {
+                const friendName = item.querySelector('h4').textContent.toLowerCase();
+                if (friendName.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        function selectFriend(friend) {
+            activeFriend = friend;
+            
+            // চ্যাট হেডার আপডেট
+            chatFriendName.textContent = friend.name;
+            updateProfilePicDisplay(chatProfilePic, friend.profilePic, friend.initial);
+            
+            // মেসেজ ইনপুট সক্রিয় করুন
+            messageInput.disabled = false;
+            messageInput.placeholder = `${friend.name}-কে মেসেজ লিখুন...`;
+            
+            // নির্বাচিত বন্ধু হাইলাইট করুন
+            document.querySelectorAll('.friend-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.friend-item[data-id="${friend.id}"]`).classList.add('active');
+            
+            // মেসেজ লোড করুন
+            loadMessages(friend.id);
+        }
+        
+        function loadMessages(friendId) {
+            // ওয়েলকাম মেসেজ ক্লিয়ার করুন
+            if (document.querySelector('.welcome-message')) {
+                document.querySelector('.welcome-message').remove();
+            }
+            
+            chatMessages.innerHTML = '';
+            
+            // আগের মেসেজ লিসেনার বন্ধ করুন
+            if (messagesListener) {
+                messagesListener();
+            }
+            
+            const chatId = generateChatId(currentUser.uid, friendId);
+            
+            // Firebase থেকে রিয়েল-টাইম মেসেজ লোড করুন
+            messagesListener = database.ref('chats/' + chatId).orderByChild('timestamp').on('value', (snapshot) => {
+                chatMessages.innerHTML = '';
+                const messages = [];
+                
+                snapshot.forEach((childSnapshot) => {
+                    messages.push({
+                        id: childSnapshot.key,
+                        ...childSnapshot.val()
+                    });
+                });
+                
+                // সময় অনুসারে সাজান
+                messages.sort((a, b) => a.timestamp - b.timestamp);
+                
+                if (messages.length === 0) {
+                    // ইনিশিয়াল মেসেজ দেখান যদি পূর্বের কোন মেসেজ না থাকে
+                    const initialMessage = {
+                        id: Date.now(),
+                        senderId: friendId,
+                        receiverId: currentUser.uid,
+                        text: `হ্যালো! আমি ${activeFriend.name}। কিভাবে可以帮助您?`,
+                        timestamp: Date.now(),
+                        type: 'text'
+                    };
+                    addMessageToChat(initialMessage, false);
+                } else {
+                    messages.forEach(msg => {
+                        addMessageToChat(msg, false);
+                    });
+                }
+                
+                // নিচে স্ক্রল করুন
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+        }
+        
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            
+            if (!text || !activeFriend) {
+                if (!activeFriend) {
+                    alert('প্রথমে একটি প্রোফাইল নির্বাচন করুন।');
+                }
+                return;
+            }
+            
+            const message = {
+                senderId: currentUser.uid,
+                receiverId: activeFriend.id,
+                text,
+                timestamp: Date.now(),
+                type: 'text'
+            };
+            
+            const chatId = generateChatId(currentUser.uid, activeFriend.id);
+            
+            // Firebase-এ মেসেজ সেভ করুন
+            database.ref('chats/' + chatId).push(message)
+                .then(() => {
+                    // মেসেজ সেভ সফল
+                    messageInput.value = '';
+                })
+                .catch((error) => {
+                    console.error('মেসেজ সেভ করতে সমস্যা:', error);
+                    alert('মেসেজ পাঠানো ব্যর্থ হয়েছে।');
+                });
+        }
+        
+        function addMessageToChat(message, isNew) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.senderId === currentUser.uid ? 'sent' : 'received'}`;
+            
+            const time = new Date(message.timestamp).toLocaleTimeString('bn-BD', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            messageDiv.innerHTML = `
+                <div class="message-bubble">
+                    ${message.text}
+                    <div class="message-time">${time}</div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            
+            if (isNew) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        
+        function generateChatId(user1, user2) {
+            return [user1, user2].sort().join('_');
+        }
+        
+        // প্রোফাইল ফাংশন
+        function openProfileModal() {
+            profileModal.style.display = 'flex';
+        }
+        
+        function closeModal() {
+            profileModal.style.display = 'none';
+        }
+        
+        function saveProfile() {
+            const name = profileName.value;
+            const email = profileEmail.value;
+            const bio = profileBio.value;
+            
+            if (!name || !email) {
+                alert('দয়া করে নাম এবং ইমেইল দিন।');
+                return;
+            }
+            
+            // প্রোফাইল ছবি আপডেট প্রসেসিং
+            if (updatedProfilePicFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    updateUserProfile(name, email, bio, e.target.result);
+                };
+                reader.readAsDataURL(updatedProfilePicFile);
+            } else {
+                updateUserProfile(name, email, bio, currentUser.profilePic);
+            }
+        }
+        
+        function updateUserProfile(name, email, bio, profilePic) {
+            // Firebase Database-এ ইউজার প্রোফাইল আপডেট করুন
+            database.ref('users/' + currentUser.uid).update({
+                name: name,
+                email: email,
+                bio: bio,
+                profilePic: profilePic,
+                initial: name.charAt(0)
+            })
+            .then(() => {
+                // UI আপডেট করুন
+                currentUser.name = name;
+                currentUser.email = email;
+                currentUser.bio = bio;
+                currentUser.profilePic = profilePic;
+                currentUser.initial = name.charAt(0);
+                
+                userName.textContent = currentUser.name;
+                updateProfilePicDisplay(userProfilePic, currentUser.profilePic, currentUser.initial);
+                updateProfilePicDisplay(modalProfilePic, currentUser.profilePic, currentUser.initial);
+                
+                closeModal();
+                alert('প্রোফাইল সংরক্ষণ করা হয়েছে!');
+            })
+            .catch((error) => {
+                console.error('প্রোফাইল আপডেট করতে সমস্যা:', error);
+                alert('প্রোফাইল সংরক্ষণ ব্যর্থ হয়েছে।');
+            });
+        }
+        
+        // ইউটিলিটি ফাংশন
+        function getRandomColor() {
+            const colors = ['#2575fc', '#6a11cb', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // অ্যাপ ইনিশিয়ালাইজ করুন
+        initApp();
+    </script>
+</body>
+</html>
